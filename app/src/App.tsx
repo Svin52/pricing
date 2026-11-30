@@ -5,7 +5,7 @@ import { GenerateRequest, RunRail } from './components/RunRail';
 import { FileRun, RunsView } from './components/RunsView';
 import { ScenarioView } from './components/ScenarioView';
 import { TopBar, WorkspaceTab } from './components/TopBar';
-import { STRATEGY_MAP } from './engine/baselines';
+import { normalizePlayers } from './engine/baselines';
 import { generateSyntheticScenario, hashScenarioConfig } from './engine/demand';
 import { parseScenarioJson } from './engine/scenarioFile';
 import { SuiteProgress } from './engine/suite';
@@ -13,7 +13,7 @@ import {
   MatchResult,
   RunLogEntry,
   ScenarioConfig,
-  StrategyId,
+  PlayerKey,
   TournamentOptions,
   TournamentResult,
 } from './engine/types';
@@ -97,7 +97,7 @@ function persistHistory(runs: TournamentResult[]): TournamentResult[] {
 
 interface Settings {
   selectedIds: string[] | null;
-  strategies: StrategyId[];
+  strategies: PlayerKey[];
   options: TournamentOptions;
 }
 
@@ -117,7 +117,7 @@ export default function App() {
     return {
       ...DEFAULT_SETTINGS,
       ...s,
-      strategies: (s.strategies ?? DEFAULT_SETTINGS.strategies).filter((id) => id in STRATEGY_MAP),
+      strategies: normalizePlayers(s.strategies ?? DEFAULT_SETTINGS.strategies),
       options: { ...DEFAULT_SETTINGS.options, ...s.options },
     };
   }, []);
@@ -147,7 +147,7 @@ export default function App() {
     () => initialSettings.selectedIds ?? FILES.scenarios.map((s) => s.id)
   );
   const [activeId, setActiveId] = useState<string | null>(() => suite[0]?.id ?? null);
-  const [strategies, setStrategies] = useState<StrategyId[]>(initialSettings.strategies);
+  const [strategies, setStrategies] = useState<PlayerKey[]>(initialSettings.strategies);
   const [options, setOptions] = useState<TournamentOptions>(initialSettings.options);
   const [importError, setImportError] = useState<string | null>(null);
 
@@ -240,7 +240,7 @@ export default function App() {
   }, []);
 
   const startRun = useCallback(
-    (scenarios: ScenarioConfig[], strats: StrategyId[], opts: TournamentOptions, signature: string) => {
+    (scenarios: ScenarioConfig[], strats: PlayerKey[], opts: TournamentOptions, signature: string) => {
       if (!workerRef.current || strats.length < 2 || scenarios.length === 0) return;
       const requestId = ++reqIdRef.current;
       setIsRunning(true);
@@ -358,7 +358,7 @@ export default function App() {
   };
 
   const repeatRun = (run: TournamentResult) => {
-    setStrategies(run.strategies.filter((id) => id in STRATEGY_MAP));
+    setStrategies(normalizePlayers(run.strategies));
     setOptions({ ...DEFAULT_SETTINGS.options, ...run.options });
     const ids: string[] = [];
     const toAdd: ScenarioConfig[] = [];
@@ -434,7 +434,7 @@ export default function App() {
           onNewScenario={() => duplicateScenario(activeScenario)}
           importError={importError}
           selectedStrategies={strategies}
-          onChangeStrategies={setStrategies}
+          onChangeStrategies={(next) => setStrategies(normalizePlayers(next))}
           options={options}
           onChangeOptions={setOptions}
         />

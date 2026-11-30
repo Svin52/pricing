@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ArrowLeft, Dices, Download, FileSpreadsheet } from 'lucide-react';
-import { STRATEGY_MAP } from '../engine/baselines';
+import { playerName } from '../engine/baselines';
 import { MatchResult, StepRecord, TournamentResult } from '../engine/types';
 import { downloadJSON, exportMatchCSV, formatMoney } from '../utils/export';
 
@@ -48,8 +48,8 @@ export function MatchInspectorView({
   }
 
   const sc = tournament.roundScenarios[(match.round ?? 1) - 1] ?? tournament.scenarioConfig;
-  const nameA = STRATEGY_MAP[match.strategyA].name;
-  const nameB = STRATEGY_MAP[match.strategyB].name;
+  const nameA = playerName(match.strategyA);
+  const nameB = playerName(match.strategyB);
   const steps = match.steps;
   const delta = match.revenueA - match.revenueB;
 
@@ -82,7 +82,7 @@ export function MatchInspectorView({
                   .filter((m) => (m.round ?? 1) === ri + 1)
                   .map((m) => (
                     <option key={m.id} value={m.id}>
-                      {STRATEGY_MAP[m.strategyA].name} (A) против {STRATEGY_MAP[m.strategyB].name} (B)
+                      {playerName(m.strategyA)} (A) против {playerName(m.strategyB)} (B)
                     </option>
                   ))}
               </optgroup>

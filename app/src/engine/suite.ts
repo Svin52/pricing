@@ -4,7 +4,7 @@
  *
  * Один и тот же код вызывается из Web Worker (браузер) и из `npm run suite` (Node).
  */
-import { STRATEGY_MAP } from './baselines';
+import { STRATEGY_MAP, strategyOf } from './baselines';
 import { buildScenarioData, hashScenarioConfig } from './demand';
 import { describeSource } from './scenarioFile';
 import { buildMatchResult, computeStandings, generateMatchPairs } from './simulate';
@@ -17,6 +17,7 @@ import {
   ScenarioConfig,
   ScenarioRunInfo,
   StandingRow,
+  PlayerKey,
   StrategyId,
   TournamentOptions,
   TournamentResult,
@@ -58,7 +59,7 @@ const fmt = (v: number) => Math.round(v).toLocaleString('ru-RU');
 
 export function runSuite(
   scenarios: ScenarioConfig[],
-  strategies: StrategyId[],
+  strategies: PlayerKey[],
   options: TournamentOptions,
   hooks: SuiteHooks = {}
 ): TournamentResult {
@@ -74,7 +75,7 @@ export function runSuite(
   };
 
   const pairs = generateMatchPairs(strategies, options.format, 1);
-  const needsDP = strategies.includes('dp_nash');
+  const needsDP = strategies.some((p) => strategyOf(p) === 'dp_nash');
   const matches: MatchResult[] = [];
   const scenarioInfo: ScenarioRunInfo[] = [];
   const checks: CheckResult[] = [];
@@ -82,7 +83,7 @@ export function runSuite(
 
   emit(
     'info',
-    `Старт: ${scenarios.length} сцен., ${strategies.length} стратегий, ${pairs.length} пар на сценарий` +
+    `Старт: сценариев ${scenarios.length}, участников ${strategies.length}, матчей на сценарий ${pairs.length}` +
       (scenarios.some((s) => s.mode === 'poisson') ? `, МК ${options.mcSims} партий` : '') +
       `, seed ${options.seed}`
   );
@@ -144,7 +145,7 @@ export function runSuite(
     }));
     emit(
       'info',
-      `    ${scenarioMatches.length} матчей; лидер: ${local[0].name} (${fmt(local[0].avgRevenue)} ₽ в среднем)`
+      `    матчей сыграно: ${scenarioMatches.length}; лидер: ${local[0].name} (${fmt(local[0].avgRevenue)} ₽ в среднем)`
     );
 
     for (const c of evaluateExpectations(config, si, scenarioMatches, local, strategies)) {
@@ -167,7 +168,7 @@ export function runSuite(
   const passed = checks.filter((c) => c.status === 'pass').length;
   emit(
     failed ? 'fail' : 'ok',
-    `Готово за ${((performance.now() - t0) / 1000).toFixed(2)} с: ${matches.length} матчей` +
+    `Готово за ${((performance.now() - t0) / 1000).toFixed(2)} с, матчей: ${matches.length}` +
       (checks.length ? `, проверки: ${passed} прошло, ${failed} не прошло` : ', проверок в сценариях нет')
   );
 
@@ -199,16 +200,28 @@ export function scenarioStandings(result: TournamentResult, scenarioIndex: numbe
 }
 
 /** Средняя выручка X и Y в их очных матчах (обе роли) */
-export function headToHead(matches: MatchResult[], x: StrategyId, y: StrategyId) {
+/**
+ * Средняя выручка X и Y в их очных матчах (обе роли).
+ * by = 'strategy' — сравнивать по стратегиям (все копии DP вместе), 'player' — по участникам.
+ */
+export function headToHead(
+  matches: MatchResult[],
+  x: PlayerKey,
+  y: PlayerKey,
+  by: 'player' | 'strategy' = 'player'
+) {
+  const key = (p: PlayerKey) => (by === 'strategy' ? strategyOf(p) : p);
   let sumX = 0;
   let sumY = 0;
   let n = 0;
   for (const m of matches) {
-    if (m.strategyA === x && m.strategyB === y) {
+    const a = key(m.strategyA);
+    const b = key(m.strategyB);
+    if (a === x && b === y) {
       sumX += m.revenueA;
       sumY += m.revenueB;
       n++;
-    } else if (m.strategyA === y && m.strategyB === x) {
+    } else if (a === y && b === x) {
       sumX += m.revenueB;
       sumY += m.revenueA;
       n++;
@@ -222,21 +235,23 @@ function evaluateExpectations(
   scenarioIndex: number,
   matches: MatchResult[],
   local: StandingRow[],
-  strategies: StrategyId[]
+  players: PlayerKey[]
 ): CheckResult[] {
   const exp = config.expect;
   if (!exp) return [];
   const out: CheckResult[] = [];
   const base = { scenarioIndex, scenarioName: config.name };
   const name = (id: StrategyId) => STRATEGY_MAP[id]?.name ?? id;
+  const plays = (id: StrategyId) => players.some((p) => strategyOf(p) === id);
 
   if (exp.leader) {
     const label = `лидер = ${name(exp.leader)}`;
-    if (!strategies.includes(exp.leader)) {
+    if (!plays(exp.leader)) {
       out.push({ ...base, label, status: 'skip', detail: 'стратегия не участвует в прогоне' });
     } else {
-      const ok = local[0].strategyId === exp.leader;
-      const mine = local.find((r) => r.strategyId === exp.leader)!;
+      // если стратегия выставлена несколько раз, достаточно, чтобы первой была любая её копия
+      const ok = strategyOf(local[0].strategyId) === exp.leader;
+      const mine = local.find((r) => strategyOf(r.strategyId) === exp.leader)!;
       out.push({
         ...base,
         label,
@@ -250,11 +265,11 @@ function evaluateExpectations(
 
   for (const [x, y] of exp.beats ?? []) {
     const label = `${name(x)} обыгрывает ${name(y)}`;
-    if (!strategies.includes(x) || !strategies.includes(y)) {
+    if (!plays(x) || !plays(y)) {
       out.push({ ...base, label, status: 'skip', detail: 'одна из стратегий не участвует в прогоне' });
       continue;
     }
-    const h = headToHead(matches, x, y);
+    const h = headToHead(matches, x, y, 'strategy');
     if (!h) {
       out.push({ ...base, label, status: 'skip', detail: 'очных матчей нет' });
       continue;

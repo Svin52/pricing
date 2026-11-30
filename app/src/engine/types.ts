@@ -15,6 +15,12 @@ export type StrategyId =
   | 'shadow_price'
   | 'stackelberg_1ply';
 
+/**
+ * Участник турнира. Обычно совпадает с id стратегии ("dp_nash"), но одну стратегию можно
+ * выставить несколько раз — тогда участники "dp_nash#1", "dp_nash#2" и т. д.
+ */
+export type PlayerKey = string;
+
 export interface SyntheticGenOptions {
   randomizePriceLevels: boolean;
   randomizeAsymmetricSeats: boolean;
@@ -157,8 +163,9 @@ export interface MonteCarloSummary {
 
 export interface MatchResult {
   id: string;
-  strategyA: StrategyId;
-  strategyB: StrategyId;
+  /** участники (PlayerKey), а не id стратегий */
+  strategyA: PlayerKey;
+  strategyB: PlayerKey;
   round?: number;
   totalRounds?: number;
   /** Primary metric used in standings (exact revenue, MC mean, or single realization in multi-match series) */
@@ -181,7 +188,8 @@ export interface MatchResult {
 
 export interface StandingRow {
   rank: number;
-  strategyId: StrategyId;
+  /** участник (PlayerKey) */
+  strategyId: PlayerKey;
   name: string;
   games: number;
   wins: number;
@@ -230,7 +238,8 @@ export interface TournamentResult {
   /** Сценарии прогона; match.round = индекс сценария + 1 */
   roundScenarios: ScenarioConfig[];
   scenarioInfo: ScenarioRunInfo[];
-  strategies: StrategyId[];
+  /** участники прогона (PlayerKey) */
+  strategies: PlayerKey[];
   options: TournamentOptions;
   dpSeconds: number | null;
   dpExpectedA: number | null;

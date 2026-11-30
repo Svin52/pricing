@@ -5,10 +5,10 @@ import {
   ScenarioData,
   StandingRow,
   StepRecord,
-  StrategyId,
+  PlayerKey,
   TournamentOptions,
 } from './types';
-import { PolicyFn, resolvePolicy, STRATEGY_MAP } from './baselines';
+import { playerName, PolicyFn, resolvePolicy, strategyOf } from './baselines';
 import { SeededRNG } from './rng';
 
 function periodMeans(
@@ -195,19 +195,19 @@ export function runMonteCarlo(
 }
 
 export interface ScheduledMatch {
-  strategyA: StrategyId;
-  strategyB: StrategyId;
+  strategyA: PlayerKey;
+  strategyB: PlayerKey;
   round: number;
   totalRounds: number;
 }
 
 export function generateMatchPairs(
-  strategies: StrategyId[],
+  strategies: PlayerKey[],
   format: TournamentOptions['format'],
   matchesPerPair = 1
 ): ScheduledMatch[] {
   const totalRounds = Math.max(1, Math.round(matchesPerPair));
-  const pairs: Array<[StrategyId, StrategyId]> = [];
+  const pairs: Array<[PlayerKey, PlayerKey]> = [];
   if (format === 'unique_pairs') {
     for (let i = 0; i < strategies.length; i++) {
       for (let j = i + 1; j < strategies.length; j++) {
@@ -241,8 +241,8 @@ export function buildMatchResult(
   matchIndex: number
 ): MatchResult {
   const { strategyA, strategyB, round, totalRounds } = scheduled;
-  const fnA = resolvePolicy(strategyA, dpSol);
-  const fnB = resolvePolicy(strategyB, dpSol);
+  const fnA = resolvePolicy(strategyOf(strategyA), dpSol);
+  const fnB = resolvePolicy(strategyOf(strategyB), dpSol);
   const matchSeed = options.seed + matchIndex * 1009;
 
   const steps = playSingleGame(fnA, fnB, sc, matchSeed);
@@ -298,7 +298,7 @@ export function buildMatchResult(
 /** Сводная таблица по набору матчей. capacityOf(round) — места A/B в сценарии матча. */
 export function computeStandings(
   matches: MatchResult[],
-  strategies: StrategyId[],
+  strategies: PlayerKey[],
   capacityOf: (round: number) => { a: number; b: number }
 ): StandingRow[] {
   type Acc = {
@@ -312,7 +312,7 @@ export function computeStandings(
     totalSold: number;
     totalSampleRev: number;
   };
-  const acc = new Map<StrategyId, Acc>();
+  const acc = new Map<PlayerKey, Acc>();
   for (const id of strategies) {
     acc.set(id, {
       games: 0,
@@ -329,7 +329,7 @@ export function computeStandings(
 
   for (const m of matches) {
     const cap = capacityOf(m.round ?? 1);
-    const sides: Array<['A' | 'B', StrategyId, number, number, number, number, number]> = [
+    const sides: Array<['A' | 'B', PlayerKey, number, number, number, number, number]> = [
       ['A', m.strategyA, m.revenueA, m.mc ? m.mc.avgLeftA : m.leftA, cap.a, m.soldA, m.sampleRevenueA],
       ['B', m.strategyB, m.revenueB, m.mc ? m.mc.avgLeftB : m.leftB, cap.b, m.soldB, m.sampleRevenueB],
     ];
@@ -357,7 +357,7 @@ export function computeStandings(
       return {
         rank: 0,
         strategyId: id,
-        name: STRATEGY_MAP[id].name,
+        name: playerName(id),
         games: s.games,
         wins: s.wins,
         draws: s.draws,

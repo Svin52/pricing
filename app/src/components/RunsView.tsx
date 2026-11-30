@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { FolderOpen, RotateCw, Trash2, Upload } from 'lucide-react';
-import { STRATEGY_MAP } from '../engine/baselines';
+import { playerName } from '../engine/baselines';
 import { TournamentResult } from '../engine/types';
 import { formatMoney, formatRunDate } from '../utils/export';
 
@@ -156,7 +156,7 @@ function RunRow({
           {names.length === 1 ? names[0] : `${names.length}: ${names.slice(0, 2).join(', ')}${names.length > 2 ? '…' : ''}`}
         </div>
       </td>
-      <td className="text-slate-600">{run.strategies.map((id) => STRATEGY_MAP[id]?.shortName ?? id).join(', ')}</td>
+      <td className="text-slate-600">{run.strategies.map((id) => playerName(id, true)).join(', ')}</td>
       <td className="whitespace-nowrap">
         {leader?.name} <span className="font-mono text-slate-500">{leader ? formatMoney(leader.avgRevenue) : ''}</span>
       </td>

@@ -1,5 +1,5 @@
 /// <reference lib="webworker" />
-import { resolvePolicy } from './baselines';
+import { resolvePolicy, strategyOf } from './baselines';
 import { buildScenarioData } from './demand';
 import { playSingleGame } from './simulate';
 import { getOrSolveDP, runSuite, SuiteProgress } from './suite';
@@ -7,7 +7,7 @@ import {
   RunLogEntry,
   ScenarioConfig,
   StepRecord,
-  StrategyId,
+  PlayerKey,
   TournamentOptions,
   TournamentResult,
 } from './types';
@@ -17,15 +17,15 @@ export type WorkerRequest =
       type: 'run_suite';
       requestId: number;
       scenarios: ScenarioConfig[];
-      strategies: StrategyId[];
+      strategies: PlayerKey[];
       options: TournamentOptions;
     }
   | {
       type: 'reroll_match';
       requestId: number;
       config: ScenarioConfig;
-      strategyA: StrategyId;
-      strategyB: StrategyId;
+      strategyA: PlayerKey;
+      strategyB: PlayerKey;
       seed: number;
     };
 
@@ -60,11 +60,13 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
 
     if (msg.type === 'reroll_match') {
       const sc = buildScenarioData(msg.config);
-      const needsDP = msg.strategyA === 'dp_nash' || msg.strategyB === 'dp_nash';
+      const sA = strategyOf(msg.strategyA);
+      const sB = strategyOf(msg.strategyB);
+      const needsDP = sA === 'dp_nash' || sB === 'dp_nash';
       const dpSol = needsDP ? getOrSolveDP(msg.config).sol : null;
       const steps = playSingleGame(
-        resolvePolicy(msg.strategyA, dpSol),
-        resolvePolicy(msg.strategyB, dpSol),
+        resolvePolicy(sA, dpSol),
+        resolvePolicy(sB, dpSol),
         sc,
         msg.seed
       );

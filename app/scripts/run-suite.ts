@@ -11,7 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { STRATEGIES, STRATEGY_MAP } from '../src/engine/baselines';
+import { normalizePlayers, STRATEGIES, STRATEGY_MAP } from '../src/engine/baselines';
 import { parseScenarioJson } from '../src/engine/scenarioFile';
 import { runSuite } from '../src/engine/suite';
 import { ScenarioConfig, StrategyId, TournamentFormat } from '../src/engine/types';
@@ -23,7 +23,8 @@ const RUNS_DIR = path.join(APP_DIR, 'runs');
 const HELP = `Использование: npm run suite -- [файлы или папки] [опции]
 
   без файлов            все *.json из app/scenarios/
-  --strategies a,b,c    стратегии через запятую или "all" (по умолчанию все)
+  --strategies a,b,c    участники через запятую или "all" (по умолчанию все стратегии);
+                        повтор = ещё одна копия: dp_nash,dp_nash,tit_for_tat
   --mc N                партий Монте-Карло на матч для пуассоновского спроса (200)
   --seed N              seed случайных партий (42)
   --swap                играть каждую пару дважды, со сменой сторон A/B
@@ -57,6 +58,7 @@ function parseArgs(argv: string[]) {
       const v = next();
       if (v !== 'all') {
         opts.strategies = v.split(',').map((s) => s.trim()).filter(Boolean) as StrategyId[];
+        // повтор стратегии = ещё один участник: dp_nash,dp_nash,tit_for_tat → DP #1, DP #2, TFT
         for (const id of opts.strategies) {
           if (!(id in STRATEGY_MAP)) throw new Error(`неизвестная стратегия "${id}"`);
         }
@@ -108,7 +110,7 @@ function main() {
 
   const result = runSuite(
     scenarios,
-    opts.strategies,
+    normalizePlayers(opts.strategies),
     { format: opts.format, mcSims: opts.mc, seed: opts.seed },
     {
       onLog: (e) => {

@@ -1,4 +1,4 @@
-import { DPSolution, ScenarioData, StrategyId, StrategyMeta, StrategyState } from './types';
+import { DPSolution, PlayerKey, ScenarioData, StrategyId, StrategyMeta, StrategyState } from './types';
 import { rint } from './demand';
 
 export type PolicyFn = (state: StrategyState, sc: ScenarioData) => number;
@@ -72,6 +72,45 @@ export const STRATEGIES: StrategyMeta[] = [
 export const STRATEGY_MAP: Record<StrategyId, StrategyMeta> = Object.fromEntries(
   STRATEGIES.map((s) => [s.id, s])
 ) as Record<StrategyId, StrategyMeta>;
+
+/* ------------------------------------------------------------ участники */
+
+/** Стратегия участника: "dp_nash#2" → "dp_nash" */
+export function strategyOf(key: PlayerKey): StrategyId {
+  return key.split('#')[0] as StrategyId;
+}
+
+/** Имя участника для таблиц: "DP (Nash) #2" */
+export function playerName(key: PlayerKey, short = false): string {
+  const meta = STRATEGY_MAP[strategyOf(key)];
+  const base = meta ? (short ? meta.shortName : meta.name) : key;
+  const copy = key.split('#')[1];
+  return copy ? `${base} #${copy}` : base;
+}
+
+/**
+ * Приводит список участников к виду: одна копия стратегии — "id",
+ * несколько — "id#1", "id#2", … (в порядке появления). Порядок STRATEGIES сохраняется.
+ */
+export function normalizePlayers(players: PlayerKey[]): PlayerKey[] {
+  const counts = new Map<StrategyId, number>();
+  for (const p of players) {
+    const id = strategyOf(p);
+    if (id in STRATEGY_MAP) counts.set(id, (counts.get(id) ?? 0) + 1);
+  }
+  const out: PlayerKey[] = [];
+  for (const s of STRATEGIES) {
+    const n = counts.get(s.id) ?? 0;
+    if (n === 1) out.push(s.id);
+    for (let i = 1; n > 1 && i <= n; i++) out.push(`${s.id}#${i}`);
+  }
+  return out;
+}
+
+/** Сколько раз стратегия выставлена */
+export function copiesOf(players: PlayerKey[], id: StrategyId): number {
+  return players.filter((p) => strategyOf(p) === id).length;
+}
 
 function expectedDemandPair(
   sc: ScenarioData,

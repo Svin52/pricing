@@ -1,4 +1,4 @@
-import { STRATEGY_MAP } from '../engine/baselines';
+import { playerName } from '../engine/baselines';
 import { MatchResult, TournamentResult } from '../engine/types';
 
 export { parseScenarioJson, scenarioToJson } from '../engine/scenarioFile';
@@ -108,8 +108,8 @@ export function exportAllMovesCSV(result: TournamentResult) {
   ];
   const rows: Array<Array<string | number>> = [];
   result.matches.forEach((m, idx) => {
-    const nameA = STRATEGY_MAP[m.strategyA].name;
-    const nameB = STRATEGY_MAP[m.strategyB].name;
+    const nameA = playerName(m.strategyA);
+    const nameB = playerName(m.strategyB);
     const sc = result.roundScenarios[(m.round ?? 1) - 1];
     const label = `Матч ${idx + 1} [${sc?.name ?? ''}]: ${nameA} vs ${nameB}`;
     for (const s of m.steps) {
@@ -140,8 +140,8 @@ export function exportAllMovesCSV(result: TournamentResult) {
 }
 
 export function exportMatchCSV(match: MatchResult, scenarioName: string) {
-  const nameA = STRATEGY_MAP[match.strategyA].name;
-  const nameB = STRATEGY_MAP[match.strategyB].name;
+  const nameA = playerName(match.strategyA);
+  const nameB = playerName(match.strategyB);
   const headers = [
     'Период',
     'Ход',
