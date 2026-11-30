@@ -21,12 +21,13 @@
 
 **[➕ Новая задача](https://github.com/Svin52/pricing/issues/new?template=task.yml)** · [все задачи](https://github.com/Svin52/pricing/issues)
 
-### Активные задачи (2)
+### Активные задачи (3)
 
 | Задача | Исполнитель | Назначил | Дедлайн | Статус |
 |---|---|---|---|---|
 | [Чувствительность к ошибке в спросе](https://github.com/Svin52/pricing/issues/15) | Санечка | Илюшка, да, да, Я | 3 декабря, 23:59 | 🟡 через 3 дня |
 | [Target Pace лучше ДП?](https://github.com/Svin52/pricing/issues/16) | Данил | Svin52(Не илюшка) | 3 декабря, 23:59 | 🟡 через 3 дня |
+| [Бенчмарки в табличку и реальные рейсы](https://github.com/Svin52/pricing/issues/17) | [parasomniya](https://github.com/parasomniya) | Илюшончик | 3 декабря, 23:59 | 🟡 через 3 дня |
 
 ### История выполненных (5)
 
