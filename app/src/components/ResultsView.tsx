@@ -128,7 +128,7 @@ function ResultsBody({
   };
 
   return (
-    <div className="px-8 py-7 max-w-[1280px] mx-auto space-y-9">
+    <div className="px-8 py-7 max-w-[1280px] mx-auto space-y-6">
       {/* Заголовок */}
       <div className="flex flex-wrap items-end justify-between gap-4 pb-3 border-b border-ink">
         <div>
@@ -171,7 +171,7 @@ function ResultsBody({
 
       {/* Проверки */}
       {result.checks.length > 0 && (
-        <section>
+        <section className="panel">
           <SectionHead
             title="Проверки"
             note={
@@ -218,7 +218,7 @@ function ResultsBody({
       )}
 
       {/* Сводный рейтинг */}
-      <section>
+      <section className="panel">
         <SectionHead title="Сводный рейтинг" note="средняя выручка за матч по всем сценариям" />
         <table className="data-table">
           <thead>
@@ -270,7 +270,7 @@ function ResultsBody({
       </section>
 
       {/* По сценариям */}
-      <section>
+      <section className="panel">
         <SectionHead
           title="По сценариям"
           note="средняя выручка стратегии в сценарии, ₽; подчёркнут лидер сценария; клик по строке — её матчи"
@@ -301,7 +301,7 @@ function ResultsBody({
                   <tr
                     key={si}
                     onClick={() => setScenarioFilter(selected ? 'all' : si)}
-                    className={`cursor-pointer ${selected ? 'bg-white outline outline-1 outline-ink' : 'hover:bg-slate-50'}`}
+                    className={`cursor-pointer ${selected ? '!bg-amber-50 outline outline-2 -outline-offset-2 outline-ink' : 'hover:!bg-slate-100'}`}
                   >
                     <td className="max-w-[300px]">
                       <div className="truncate font-medium text-slate-900">{sc.name}</div>
@@ -341,8 +341,8 @@ function ResultsBody({
       </section>
 
       {/* Матчи */}
-      <section>
-        <div className="flex flex-wrap items-end justify-between gap-3 mb-2">
+      <section className="panel">
+        <div className="panel-head">
           <SectionHead title="Матчи" note="клик — графики и ход партии" inline />
           <div className="flex items-center gap-2 text-xs">
             <select
@@ -376,9 +376,9 @@ function ResultsBody({
             </span>
           </div>
         </div>
-        <div className="max-h-[520px] overflow-y-auto border-b border-slate-200">
+        <div className="max-h-[520px] overflow-y-auto">
           <table className="data-table">
-            <thead className="sticky top-0 bg-paper">
+            <thead className="sticky top-0 z-10">
               <tr>
                 <th>Сценарий</th>
                 <th>
@@ -397,7 +397,7 @@ function ResultsBody({
               {filteredMatches.map((m) => {
                 const sc = scenarios[(m.round ?? 1) - 1];
                 return (
-                  <tr key={m.id} onClick={() => onInspectMatch(m.id)} className="cursor-pointer hover:bg-white group">
+                  <tr key={m.id} onClick={() => onInspectMatch(m.id)} className="cursor-pointer hover:!bg-slate-100 group">
                     <td className="max-w-[240px] truncate text-slate-600">{sc?.name}</td>
                     <td className={m.winner === 'A' ? 'font-semibold text-slate-950' : 'text-slate-700'}>
                       {STRATEGY_MAP[m.strategyA].name}
@@ -427,7 +427,7 @@ function ResultsBody({
 
       {/* Очные встречи */}
       {order.length >= 3 && (
-        <section>
+        <section className="panel">
           <SectionHead
             title="Очные встречи"
             note={`средняя выручка строки против столбца${scenarioFilter === 'all' ? ' по всем сценариям' : ` в «${scenarios[scenarioFilter].name}»`}`}
@@ -499,9 +499,9 @@ function ResultsBody({
       )}
 
       {/* Лог */}
-      <section>
+      <section className="panel">
         <SectionHead title="Как шёл прогон" note="тот же лог печатает npm run suite" />
-        <RunLog entries={result.log ?? []} />
+        <RunLog entries={result.log ?? []} className="!border-0" />
       </section>
     </div>
   );
@@ -512,18 +512,19 @@ function rankStatus(s: 'pass' | 'fail' | 'skip') {
 }
 
 function SectionHead({ title, note, inline }: { title: string; note?: React.ReactNode; inline?: boolean }) {
-  return (
-    <div className={`flex flex-wrap items-baseline gap-x-4 gap-y-1 ${inline ? '' : 'mb-2'}`}>
-      <h2 className="text-lg text-slate-950">{title}</h2>
-      {note && <span className="text-xs text-slate-500">{note}</span>}
+  const inner = (
+    <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+      <h2 className="text-base text-slate-950">{title}</h2>
+      {note && <span className="panel-note">{note}</span>}
     </div>
   );
+  return inline ? inner : <div className="panel-head">{inner}</div>;
 }
 
 export function RunLog({ entries, className = '' }: { entries: RunLogEntry[]; className?: string }) {
   if (!entries.length) return <p className={`text-xs text-slate-500 ${className}`}>Лог пуст.</p>;
   return (
-    <div className={`bg-white border border-slate-200 px-4 py-3 font-mono text-[12px] leading-[1.7] overflow-x-auto ${className}`}>
+    <div className={`bg-white border border-slate-300 px-4 py-3 font-mono text-[12px] leading-[1.7] overflow-x-auto ${className}`}>
       {entries.map((e, i) => (
         <div
           key={i}

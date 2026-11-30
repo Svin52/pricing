@@ -11,18 +11,19 @@
   --font-sans: "IBM Plex Sans", -apple-system, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
 
-  --color-paper: #f2efe7;
+  --color-paper: #e7e3d9;
   --color-ink: #1d1c19;
-  --color-white: #fbfaf6;
+  --color-rail: #f3f0e9;
+  --color-white: #fdfcf9;
 
   /* компания A — глубокий сине-зелёный, компания B — терракота */
   --color-air-a: #1f5a6b;
   --color-air-b: #b0502a;
 
-  --color-slate-50: #f6f4ee;
-  --color-slate-100: #ebe7dd;
-  --color-slate-200: #dad4c6;
-  --color-slate-300: #c3bcab;
+  --color-slate-50: #f7f5ef;
+  --color-slate-100: #eeeae1;
+  --color-slate-200: #d9d3c5;
+  --color-slate-300: #bfb7a5;
   --color-slate-400: #9a9384;
   --color-slate-500: #6e685b;
   --color-slate-600: #575247;
@@ -193,6 +194,33 @@
     white-space: nowrap;
   }
 
+  /* панель: белая карточка с рамкой и полосой-заголовком */
+  .panel {
+    background: var(--color-white);
+    border: 1px solid var(--color-slate-300);
+  }
+  .panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 16px;
+    padding: 9px 16px;
+    background: var(--color-slate-100);
+    border-bottom: 1px solid var(--color-slate-300);
+  }
+  .panel-head h2 {
+    font-size: 16px;
+    color: var(--color-slate-950);
+  }
+  .panel-note {
+    font-size: 12px;
+    color: var(--color-slate-500);
+  }
+  .panel-body {
+    padding: 14px 16px;
+  }
+
   /* таблицы данных */
   .data-table {
     width: 100%;
@@ -204,15 +232,37 @@
     font-weight: 500;
     font-size: 11px;
     letter-spacing: 0.04em;
-    color: var(--color-slate-500);
+    color: var(--color-slate-600);
     text-align: left;
-    padding: 6px 10px;
-    border-bottom: 1px solid var(--color-ink);
+    padding: 7px 12px;
+    background: var(--color-slate-50);
+    border-bottom: 1px solid var(--color-slate-300);
     white-space: nowrap;
   }
   .data-table td {
-    padding: 6px 10px;
+    padding: 7px 12px;
     border-bottom: 1px solid var(--color-slate-200);
+  }
+  .data-table tbody tr:nth-child(even) {
+    background: color-mix(in srgb, var(--color-slate-100) 45%, transparent);
+  }
+  .data-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+  /* вертикальная черта перед числовыми колонками */
+  .data-table .col-sep {
+    border-left: 1px solid var(--color-slate-200);
+  }
+
+  /* блок левой панели */
+  .rail-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 8px 16px;
+    background: var(--color-slate-200);
+    border-bottom: 1px solid var(--color-slate-300);
+    border-top: 1px solid var(--color-slate-300);
   }
 }
 
