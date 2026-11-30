@@ -35,7 +35,7 @@ export function RunsView({
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   return (
-    <div className="px-8 py-7 max-w-[1280px] mx-auto space-y-9">
+    <div className="px-8 py-7 max-w-[1280px] mx-auto space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4 pb-3 border-b border-ink">
         <div>
           <h1 className="text-2xl text-slate-950">Прогоны</h1>
@@ -64,10 +64,12 @@ export function RunsView({
         </div>
       </div>
 
-      <section>
-        <h2 className="text-lg text-slate-950 mb-2">В браузере</h2>
+      <section className="panel">
+        <div className="panel-head">
+          <h2>В браузере</h2>
+        </div>
         {history.length === 0 ? (
-          <p className="text-sm text-slate-500">Пока ни одного прогона.</p>
+          <p className="panel-body text-sm text-slate-500">Пока ни одного прогона.</p>
         ) : (
           <table className="data-table">
             <thead>
@@ -96,21 +98,23 @@ export function RunsView({
         )}
       </section>
 
-      <section>
-        <h2 className="text-lg text-slate-950 mb-2">Из командной строки (app/runs)</h2>
+      <section className="panel">
+        <div className="panel-head">
+          <h2>Из командной строки (app/runs)</h2>
+        </div>
         {fileRuns.length === 0 ? (
-          <p className="text-sm text-slate-500">
+          <p className="panel-body text-sm text-slate-500">
             Файлов нет. Запустите <span className="font-mono">npm run suite</span> в папке{' '}
             <span className="font-mono">app</span> и обновите страницу.
           </p>
         ) : (
-          <ul className="border-t border-slate-200">
+          <ul>
             {fileRuns.map((f) => (
-              <li key={f.name} className="border-b border-slate-200">
+              <li key={f.name} className="border-b border-slate-200 last:border-b-0">
                 <button
                   type="button"
                   onClick={() => onOpenFile(f)}
-                  className="w-full flex items-center gap-3 px-2 py-2 text-left font-mono text-xs hover:bg-white cursor-pointer"
+                  className="w-full flex items-center gap-3 px-4 py-2.5 text-left font-mono text-xs hover:bg-slate-100 cursor-pointer"
                 >
                   <FolderOpen className="w-3.5 h-3.5 text-slate-500" />
                   runs/{f.name}
@@ -142,7 +146,7 @@ function RunRow({
   const passed = run.checks?.filter((c) => c.status === 'pass').length ?? 0;
   const names = run.roundScenarios.map((s) => s.name);
   return (
-    <tr className={`cursor-pointer ${isCurrent ? 'bg-white' : 'hover:bg-white'}`} onClick={onOpen}>
+    <tr className={`cursor-pointer ${isCurrent ? '!bg-amber-50' : 'hover:!bg-slate-100'}`} onClick={onOpen}>
       <td className="font-mono whitespace-nowrap">
         {formatRunDate(run.createdAt)}
         {isCurrent && <span className="tag ml-2 text-slate-500">открыт</span>}

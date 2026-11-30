@@ -80,11 +80,11 @@ export function RunRail(props: RunRailProps) {
   const hasPoisson = suite.some((s) => selectedIds.includes(s.id) && s.mode === 'poisson');
 
   return (
-    <aside className="w-[320px] shrink-0 bg-paper border-r border-slate-300 flex flex-col overflow-y-auto">
+    <aside className="w-[320px] shrink-0 bg-rail border-r border-slate-400 flex flex-col overflow-y-auto">
       {/* Сценарии */}
-      <section className="px-5 pt-5 pb-4 border-b border-slate-300">
-        <div className="flex items-baseline justify-between mb-2">
-          <h2 className="label-caps !text-slate-900">1 · Сценарии</h2>
+      <section className="px-4 pt-4 pb-5">
+        <div className="rail-head -mx-4 -mt-4 mb-3">
+          <h2 className="label-caps !text-slate-900 !font-semibold">1 · Сценарии</h2>
           <span className="text-xs font-mono text-slate-500">
             {selectedIds.length} из {suite.length}
           </span>
@@ -111,8 +111,8 @@ export function RunRail(props: RunRailProps) {
             (g) =>
               g.items.length > 0 && (
                 <div key={g.title}>
-                  <div className="text-[11px] text-slate-500 mb-1">{g.title}</div>
-                  <ul className="border-t border-slate-200">
+                  <div className="text-[11px] font-medium text-slate-600 mb-1">{g.title}</div>
+                  <ul className="bg-white border border-slate-300">
                     {g.items.map((sc) => {
                       const active = sc.id === activeId;
                       const checked = selectedIds.includes(sc.id);
@@ -120,8 +120,8 @@ export function RunRail(props: RunRailProps) {
                       return (
                         <li
                           key={sc.id}
-                          className={`flex items-center gap-2 border-b border-slate-200 ${
-                            active ? 'bg-white' : 'hover:bg-slate-50'
+                          className={`flex items-center gap-2 border-b border-slate-200 last:border-b-0 ${
+                            active ? 'bg-slate-100' : 'hover:bg-slate-50'
                           }`}
                         >
                           <input
@@ -264,9 +264,9 @@ export function RunRail(props: RunRailProps) {
       </section>
 
       {/* Стратегии */}
-      <section className="px-5 pt-5 pb-4 border-b border-slate-300">
-        <div className="flex items-baseline justify-between mb-2">
-          <h2 className="label-caps !text-slate-900">2 · Стратегии</h2>
+      <section className="px-4 pt-4 pb-5">
+        <div className="rail-head -mx-4 -mt-4 mb-3">
+          <h2 className="label-caps !text-slate-900 !font-semibold">2 · Стратегии</h2>
           <span className={`text-xs font-mono ${selectedStrategies.length < 2 ? 'text-rose-700' : 'text-slate-500'}`}>
             {selectedStrategies.length < 2 ? 'нужно ≥ 2' : `${selectedStrategies.length} из ${STRATEGIES.length}`}
           </span>
@@ -282,12 +282,12 @@ export function RunRail(props: RunRailProps) {
             снять
           </button>
         </div>
-        <ul className="border-t border-slate-200">
+        <ul className="bg-white border border-slate-300">
           {STRATEGIES.map((st) => {
             const checked = selectedStrategies.includes(st.id);
             return (
-              <li key={st.id} className="border-b border-slate-200">
-                <label className="flex items-start gap-2 py-1.5 cursor-pointer hover:bg-slate-50" title={st.description}>
+              <li key={st.id} className="border-b border-slate-200 last:border-b-0">
+                <label className="flex items-start gap-2 py-1.5 pr-2.5 cursor-pointer hover:bg-slate-50" title={st.description}>
                   <input type="checkbox" className="mt-1 ml-1" checked={checked} onChange={() => toggleStrategy(st.id)} />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-baseline justify-between gap-2">
@@ -304,8 +304,10 @@ export function RunRail(props: RunRailProps) {
       </section>
 
       {/* Параметры прогона */}
-      <section className="px-5 pt-5 pb-6">
-        <h2 className="label-caps !text-slate-900 mb-3">3 · Параметры прогона</h2>
+      <section className="px-4 pt-4 pb-6">
+        <div className="rail-head -mx-4 -mt-4 mb-3">
+          <h2 className="label-caps !text-slate-900 !font-semibold">3 · Параметры прогона</h2>
+        </div>
         <div className="space-y-3 text-xs">
           <div>
             <div className="text-[11px] text-slate-500 mb-1">Пары</div>

@@ -36,7 +36,7 @@ export function MatchInspectorView({
   if (!tournament || !match) {
     return (
       <div className="p-8 max-w-[1200px] mx-auto">
-        <div className="bg-white border border-slate-200 p-12 text-center mt-8">
+        <div className="panel p-12 text-center mt-8">
           <h1 className="text-xl font-bold text-slate-950">Нет матчей для разбора</h1>
           <p className="text-sm text-slate-500 mt-2">
             Сначала запустите прогон, чтобы увидеть пошаговые ходы игроков и
@@ -131,7 +131,7 @@ export function MatchInspectorView({
       </div>
 
       {/* Match KPI Comparison Bar */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 bg-white border border-slate-200 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+      <div className="grid grid-cols-1 lg:grid-cols-3 panel divide-y lg:divide-y-0 lg:divide-x divide-slate-300">
         {/* Player A */}
         <div className="p-5">
           <div className="flex items-center justify-between">
@@ -217,10 +217,10 @@ export function MatchInspectorView({
       </div>
 
       {/* Interactive Trajectory Chart */}
-      <section className="bg-white border border-slate-200 p-5">
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
+      <section className="panel">
+        <div className="panel-head">
           <div className="flex items-center gap-4">
-            <h2 className="text-lg text-slate-950">Динамика партии по периодам</h2>
+            <h2>Динамика партии по периодам</h2>
             <div className="flex items-center gap-4 text-xs text-slate-600">
               <span className="inline-flex items-center gap-1.5">
                 <span className="w-3 h-0.5 bg-air-a inline-block" />
@@ -233,7 +233,7 @@ export function MatchInspectorView({
             </div>
           </div>
 
-          <div className="flex items-center gap-1 p-1 bg-slate-100">
+          <div className="seg bg-white">
             {(
               [
                 ['prices', 'Цены (₽)'],
@@ -245,11 +245,7 @@ export function MatchInspectorView({
                 key={key}
                 type="button"
                 onClick={() => setChartMetric(key)}
-                className={`px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
-                  chartMetric === key
-                    ? 'bg-white text-slate-950'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
+                aria-pressed={chartMetric === key}
               >
                 {label}
               </button>
@@ -257,6 +253,7 @@ export function MatchInspectorView({
           </div>
         </div>
 
+        <div className="panel-body">
         <TrajectorySVGChart
           steps={steps}
           metric={chartMetric}
@@ -268,28 +265,29 @@ export function MatchInspectorView({
           nameA={nameA}
           nameB={nameB}
         />
+        </div>
       </section>
 
       {/* Full Step-by-Step Moves Table */}
-      <section>
-        <div className="flex items-baseline justify-between mb-3">
-          <h2 className="text-lg text-slate-950">
-            Пошаговый протокол ходов обоих игроков
+      <section className="panel">
+        <div className="panel-head">
+          <h2>
+            Пошаговый протокол ходов
             {sc.mode === 'poisson' && (
               <span className="ml-2 text-xs font-normal font-mono text-slate-500">
                 (случайная партия, seed={match.seed})
               </span>
             )}
           </h2>
-          <span className="text-xs text-slate-500">
-            Наведение на строку подсвечивает период на графике
+          <span className="panel-note">
+            наведение на строку подсвечивает период на графике
           </span>
         </div>
 
-        <div className="bg-white border border-slate-200 overflow-x-auto">
+        <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50/90 text-slate-500">
+              <tr className="border-b border-slate-300 bg-slate-50 text-slate-600">
                 <th className="py-2.5 px-3 font-medium">Период</th>
                 <th className="py-2.5 px-3 font-medium text-center">Ход</th>
                 <th className="py-2.5 px-3 font-medium text-right text-air-a">Цена A (ур.)</th>
@@ -303,7 +301,7 @@ export function MatchInspectorView({
                 <th className="py-2.5 px-3 font-medium text-right">Итого B</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 font-mono tabular-nums">
+            <tbody className="divide-y divide-slate-200 font-mono tabular-nums [&>tr:nth-child(even)]:bg-slate-50">
               {steps.map((s) => {
                 const isHovered = hoverPeriod === s.period;
                 const dA = s.levelA - s.prevLevelA;

@@ -205,8 +205,11 @@ export function ScenarioView({
       {/* Market Parameters + Live Profile Chart */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         {/* Left: Core Parameters */}
-        <div className="lg:col-span-5 bg-white border border-slate-200 p-5 space-y-4">
-          <h2 className="text-lg text-slate-950">Основные параметры рынка</h2>
+        <div className="lg:col-span-5 panel">
+          <div className="panel-head">
+            <h2>Параметры рынка</h2>
+          </div>
+          <div className="panel-body space-y-4">
 
           <label className="block">
             <span className="block text-xs text-slate-500 mb-1">Название сценария</span>
@@ -309,14 +312,13 @@ export function ScenarioView({
               ))}
             </div>
           </div>
+          </div>
         </div>
 
         {/* Right: Dual Mini Trend Charts */}
-        <div className="lg:col-span-7 bg-white border border-slate-200 p-5 flex flex-col justify-between">
-          <div className="flex items-baseline justify-between mb-3">
-            <h2 className="text-lg text-slate-950">
-              Профили спроса по периодам (T0 — T{config.nPeriods - 1})
-            </h2>
+        <div className="lg:col-span-7 panel flex flex-col">
+          <div className="panel-head">
+            <h2>Спрос по периодам (T0 — T{config.nPeriods - 1})</h2>
             <div className="flex items-center gap-4 text-xs text-slate-500">
               <span className="inline-flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 bg-air-a/25 border border-air-a inline-block" />
@@ -328,7 +330,7 @@ export function ScenarioView({
               </span>
             </div>
           </div>
-
+          <div className="panel-body flex-1 flex flex-col justify-between">
           <PeriodProfileSVG periods={config.periods} />
 
           <div className="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 font-mono tabular-nums">
@@ -348,24 +350,21 @@ export function ScenarioView({
               ₽
             </span>
           </div>
+          </div>
         </div>
       </div>
 
       {/* Period-by-Period Editable Spreadsheet */}
-      <section>
-        <div className="flex items-baseline justify-between mb-3">
-          <h2 className="text-lg text-slate-950">
-            Таблица параметров по периодам (прямое редактирование)
-          </h2>
-          <span className="text-xs text-slate-500">
-            Изменения мгновенно обновляют модель спроса MNL
-          </span>
+      <section className="panel">
+        <div className="panel-head">
+          <h2>Параметры по периодам</h2>
+          <span className="panel-note">можно править прямо в таблице, спрос пересчитывается сразу</span>
         </div>
 
-        <div className="bg-white border border-slate-200 overflow-hidden">
+        <div className="overflow-hidden">
           <div className="max-h-[320px] overflow-y-auto">
             <table className="w-full text-left border-collapse text-xs">
-              <thead className="sticky top-0 bg-slate-50 border-b border-slate-200 z-10 text-slate-500">
+              <thead className="sticky top-0 bg-slate-50 border-b border-slate-300 z-10 text-slate-600">
                 <tr>
                   <th className="py-2.5 px-4 font-medium w-24">Период</th>
                   <th className="py-2.5 px-4 font-medium">Ход</th>
@@ -375,7 +374,7 @@ export function ScenarioView({
                   <th className="py-2.5 px-4 font-medium">Чувствительность β</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 font-mono tabular-nums">
+              <tbody className="divide-y divide-slate-200 font-mono tabular-nums [&>tr:nth-child(even)]:bg-slate-50">
                 {config.periods.map((p, idx) => (
                   <tr key={idx} className="hover:bg-slate-50/60">
                     <td className="py-1.5 px-4 text-slate-600 font-medium">T{idx}</td>
@@ -429,13 +428,13 @@ export function ScenarioView({
       </section>
 
       {/* Interactive Demand Matrix Heatmap & Cell Editor */}
-      <section className="bg-white border border-slate-200 p-5">
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
+      <section className="panel">
+        <div className="panel-head">
           <div>
-            <h2 className="text-lg text-slate-950">
+            <h2>
               Матрица спроса demand_{matrixAirline.toLowerCase()}[T{safePeriod}, цена A, цена B]
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="panel-note mt-0.5">
               Строки — цена A, столбцы — цена B. Нажмите на любую ячейку, чтобы задать ручное
               значение спроса.
             </p>
@@ -500,7 +499,7 @@ export function ScenarioView({
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto panel-body">
           <table className="w-full border-collapse text-[11px] font-mono tabular-nums">
             <thead>
               <tr>
@@ -595,9 +594,12 @@ export function ScenarioView({
 
       {/* Ожидания и файл */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-7">
-        <section className="xl:col-span-5">
-          <h2 className="text-lg text-slate-950">Проверки (expect)</h2>
-          <p className="text-xs text-slate-500 mt-1 mb-3 leading-relaxed">
+        <section className="xl:col-span-5 panel">
+          <div className="panel-head">
+            <h2>Проверки (expect)</h2>
+          </div>
+          <div className="panel-body">
+          <p className="text-xs text-slate-500 mb-3 leading-relaxed">
             Что должно получиться в этом сценарии. После прогона каждая проверка помечается ✓ или ✗
             на вкладке «Результаты», а <span className="font-mono">npm run suite</span> завершится с
             ошибкой, если что-то не выполнилось.
@@ -606,21 +608,24 @@ export function ScenarioView({
             value={config.expect}
             onChange={(expect) => onChangeConfig({ ...config, expect })}
           />
+          </div>
         </section>
 
-        <section className="xl:col-span-7">
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 className="text-lg text-slate-950">Файл сценария</h2>
+        <section className="xl:col-span-7 panel">
+          <div className="panel-head">
+            <h2>Файл сценария</h2>
             <span className="text-xs font-mono text-slate-500">app/scenarios/{fileName}</span>
           </div>
-          <p className="text-xs text-slate-500 mt-1 mb-3 leading-relaxed">
+          <div className="panel-body">
+          <p className="text-xs text-slate-500 mb-3 leading-relaxed">
             Тот же формат, что у Python-пакета: этот файл можно запустить и через{' '}
             <span className="font-mono">python -m pricing app/scenarios/{fileName}</span>.
             {overrideCount > 0 && ' Ручные правки ячеек (overrides) Python не учитывает.'}
           </p>
-          <pre className="text-[11px] leading-[1.55] font-mono bg-white border border-slate-200 p-3 max-h-[360px] overflow-auto whitespace-pre">
+          <pre className="text-[11px] leading-[1.55] font-mono bg-slate-50 border border-slate-300 p-3 max-h-[360px] overflow-auto whitespace-pre">
             {jsonText}
           </pre>
+          </div>
         </section>
       </div>
     </div>
@@ -646,7 +651,7 @@ function ExpectEditor({
   };
 
   return (
-    <div className="border border-slate-200 bg-white text-xs divide-y divide-slate-200">
+    <div className="border border-slate-300 bg-white text-xs divide-y divide-slate-200">
       <label className="flex items-center justify-between gap-3 px-3 py-2.5">
         <span className="text-slate-700">Лидер сценария</span>
         <select
