@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 import { Check, Copy, Download, FileSpreadsheet, Play } from 'lucide-react';
-import { STRATEGY_MAP } from '../engine/baselines';
+import { playerName, STRATEGY_MAP, strategyOf } from '../engine/baselines';
 import { describeSource } from '../engine/scenarioFile';
 import { headToHead, scenarioStandings, SuiteProgress } from '../engine/suite';
-import { RunLogEntry, StrategyId, TournamentResult } from '../engine/types';
+import { PlayerKey, RunLogEntry, TournamentResult } from '../engine/types';
 import {
   downloadJSON,
   exportAllMovesCSV,
@@ -99,7 +99,7 @@ function ResultsBody({
 }: ResultsViewProps & { result: TournamentResult }) {
   const [copied, setCopied] = useState(false);
   const [scenarioFilter, setScenarioFilter] = useState<number | 'all'>('all');
-  const [strategyFilter, setStrategyFilter] = useState<StrategyId | 'all'>('all');
+  const [strategyFilter, setStrategyFilter] = useState<PlayerKey | 'all'>('all');
 
   const scenarios = result.roundScenarios;
   const order = result.standings.map((r) => r.strategyId);
@@ -137,7 +137,7 @@ function ResultsBody({
           </div>
           <h1 className="text-2xl text-slate-950 mt-1">Результаты</h1>
           <p className="text-xs font-mono text-slate-500 mt-1">
-            {scenarios.length} сцен. · {result.strategies.length} стратегий · {result.matches.length} матчей ·{' '}
+            {scenarios.length} сцен. · участников {result.strategies.length} · {result.matches.length} матчей ·{' '}
             {result.options.format === 'unique_pairs' ? 'пары один раз' : 'со сменой сторон'} · seed {result.options.seed}
             {scenarios.some((s) => s.mode === 'poisson') ? ` · МК ${result.options.mcSims}` : ''} ·{' '}
             {result.totalSeconds.toFixed(2)} с
@@ -224,7 +224,7 @@ function ResultsBody({
           <thead>
             <tr>
               <th className="w-10">#</th>
-              <th>Стратегия</th>
+              <th>Участник</th>
               <th className="text-right">Ср. выручка</th>
               <th className="w-48" />
               <th className="text-right">В / Н / П</th>
@@ -246,7 +246,7 @@ function ResultsBody({
                   >
                     {row.name}
                   </button>
-                  <span className="ml-2 text-[11px] text-slate-500">{STRATEGY_MAP[row.strategyId].category}</span>
+                  <span className="ml-2 text-[11px] text-slate-500">{STRATEGY_MAP[strategyOf(row.strategyId)]?.category}</span>
                 </td>
                 <td className="text-right font-mono tabular-nums font-semibold">{formatMoney(row.avgRevenue)}</td>
                 <td>
@@ -282,7 +282,7 @@ function ResultsBody({
                 <th>Сценарий</th>
                 {order.map((id) => (
                   <th key={id} className="text-right">
-                    {STRATEGY_MAP[id].shortName}
+                    {playerName(id, true)}
                   </th>
                 ))}
                 {result.scenarioInfo.some((i) => i.dpExpectedA !== null) && <th className="text-right">ДП: A / B</th>}
@@ -361,13 +361,13 @@ function ResultsBody({
             <select
               aria-label="Фильтр по стратегии"
               value={strategyFilter}
-              onChange={(e) => setStrategyFilter(e.target.value as StrategyId | 'all')}
+              onChange={(e) => setStrategyFilter(e.target.value as PlayerKey | 'all')}
               className="field w-auto"
             >
               <option value="all">Все стратегии</option>
               {order.map((id) => (
                 <option key={id} value={id}>
-                  {STRATEGY_MAP[id].name}
+                  {playerName(id)}
                 </option>
               ))}
             </select>
@@ -400,10 +400,10 @@ function ResultsBody({
                   <tr key={m.id} onClick={() => onInspectMatch(m.id)} className="cursor-pointer hover:!bg-slate-100 group">
                     <td className="max-w-[240px] truncate text-slate-600">{sc?.name}</td>
                     <td className={m.winner === 'A' ? 'font-semibold text-slate-950' : 'text-slate-700'}>
-                      {STRATEGY_MAP[m.strategyA].name}
+                      {playerName(m.strategyA)}
                     </td>
                     <td className={m.winner === 'B' ? 'font-semibold text-slate-950' : 'text-slate-700'}>
-                      {STRATEGY_MAP[m.strategyB].name}
+                      {playerName(m.strategyB)}
                     </td>
                     <td className={`text-right font-mono tabular-nums ${m.winner === 'A' ? 'text-air-a font-semibold' : ''}`}>
                       {money(m.revenueA)}
@@ -439,7 +439,7 @@ function ResultsBody({
                   <th />
                   {order.map((id) => (
                     <th key={id} className="text-right">
-                      {STRATEGY_MAP[id].shortName}
+                      {playerName(id, true)}
                     </th>
                   ))}
                 </tr>
@@ -452,7 +452,7 @@ function ResultsBody({
                       : result.matches.filter((m) => (m.round ?? 1) === scenarioFilter + 1);
                   return (
                     <tr key={row}>
-                      <td className="font-medium whitespace-nowrap">{STRATEGY_MAP[row].name}</td>
+                      <td className="font-medium whitespace-nowrap">{playerName(row)}</td>
                       {order.map((col) => {
                         if (row === col) {
                           return (

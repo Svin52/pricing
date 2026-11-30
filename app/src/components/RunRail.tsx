@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react';
 import { ChevronDown, ChevronRight, FileJson, Plus, Shuffle, Upload } from 'lucide-react';
-import { STRATEGIES } from '../engine/baselines';
+import { copiesOf, STRATEGIES, strategyOf } from '../engine/baselines';
 import {
   DemandMode,
   ScenarioConfig,
+  PlayerKey,
   StrategyId,
   SyntheticGenOptions,
   TournamentOptions,
@@ -29,8 +30,9 @@ interface RunRailProps {
   onNewScenario: () => void;
   importError: string | null;
 
-  selectedStrategies: StrategyId[];
-  onChangeStrategies: (next: StrategyId[]) => void;
+  /** участники: id стратегии, а при нескольких копиях — id#1, id#2… */
+  selectedStrategies: PlayerKey[];
+  onChangeStrategies: (next: PlayerKey[]) => void;
   options: TournamentOptions;
   onChangeOptions: (next: TournamentOptions) => void;
 }
@@ -65,12 +67,11 @@ export function RunRail(props: RunRailProps) {
     onChangeSelected(
       selectedIds.includes(id) ? selectedIds.filter((x) => x !== id) : [...selectedIds, id]
     );
+  const withoutStrategy = (id: StrategyId) => selectedStrategies.filter((p) => strategyOf(p) !== id);
   const toggleStrategy = (id: StrategyId) =>
-    onChangeStrategies(
-      selectedStrategies.includes(id)
-        ? selectedStrategies.filter((s) => s !== id)
-        : STRATEGIES.map((s) => s.id).filter((s) => s === id || selectedStrategies.includes(s))
-    );
+    onChangeStrategies(copiesOf(selectedStrategies, id) > 0 ? withoutStrategy(id) : [...selectedStrategies, id]);
+  const setCopies = (id: StrategyId, n: number) =>
+    onChangeStrategies([...withoutStrategy(id), ...Array.from({ length: Math.max(0, n) }, () => id)]);
 
   const groups: Array<{ title: string; items: ScenarioConfig[] }> = [
     { title: 'Файлы app/scenarios', items: suite.filter((s) => s.source?.kind === 'file') },
@@ -268,7 +269,7 @@ export function RunRail(props: RunRailProps) {
         <div className="rail-head -mx-4 -mt-4 mb-3">
           <h2 className="label-caps !text-slate-900 !font-semibold">2 · Стратегии</h2>
           <span className={`text-xs font-mono ${selectedStrategies.length < 2 ? 'text-rose-700' : 'text-slate-500'}`}>
-            {selectedStrategies.length < 2 ? 'нужно ≥ 2' : `${selectedStrategies.length} из ${STRATEGIES.length}`}
+            {selectedStrategies.length < 2 ? 'нужно ≥ 2' : `участников: ${selectedStrategies.length}`}
           </span>
         </div>
         <div className="flex gap-3 text-xs text-slate-500 mb-2">
@@ -282,21 +283,52 @@ export function RunRail(props: RunRailProps) {
             снять
           </button>
         </div>
+        <p className="text-[11px] text-slate-500 leading-snug mb-2">
+          «+» справа выставляет стратегию ещё раз: копии играют друг с другом и с остальными как
+          отдельные участники (DP #1, DP #2).
+        </p>
         <ul className="bg-white border border-slate-300">
           {STRATEGIES.map((st) => {
-            const checked = selectedStrategies.includes(st.id);
+            const copies = copiesOf(selectedStrategies, st.id);
+            const checked = copies > 0;
             return (
               <li key={st.id} className="border-b border-slate-200 last:border-b-0">
-                <label className="flex items-start gap-2 py-1.5 pr-2.5 cursor-pointer hover:bg-slate-50" title={st.description}>
+                <div className="flex items-start gap-2 py-1.5 pr-2.5 hover:bg-slate-50">
+                <label className="flex items-start gap-2 flex-1 min-w-0 cursor-pointer" title={st.description}>
                   <input type="checkbox" className="mt-1 ml-1" checked={checked} onChange={() => toggleStrategy(st.id)} />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-baseline justify-between gap-2">
                       <span className={`text-[13px] ${checked ? 'text-slate-950 font-medium' : 'text-slate-700'}`}>{st.name}</span>
-                      <span className="text-[10px] font-mono text-slate-400">{st.id}</span>
+                      {!checked && <span className="text-[10px] font-mono text-slate-400">{st.id}</span>}
                     </span>
                     <span className="block text-[11px] text-slate-500 leading-snug">{st.description}</span>
                   </span>
                 </label>
+                {checked && (
+                  <span
+                    className="flex items-center border border-slate-300 bg-white text-xs font-mono shrink-0 mt-0.5"
+                    title="Сколько раз выставить эту стратегию: копии играют друг с другом и с остальными как отдельные участники"
+                  >
+                    <button
+                      type="button"
+                      className="px-1.5 hover:bg-slate-100 cursor-pointer"
+                      onClick={() => setCopies(st.id, copies - 1)}
+                      aria-label={`Убрать одну копию ${st.name}`}
+                    >
+                      −
+                    </button>
+                    <span className="px-1 min-w-[22px] text-center">×{copies}</span>
+                    <button
+                      type="button"
+                      className="px-1.5 hover:bg-slate-100 cursor-pointer"
+                      onClick={() => setCopies(st.id, copies + 1)}
+                      aria-label={`Добавить ещё одну копию ${st.name}`}
+                    >
+                      +
+                    </button>
+                  </span>
+                )}
+                </div>
               </li>
             );
           })}
