@@ -25,9 +25,9 @@
 
 | Задача | Исполнитель | Назначил | Дедлайн | Статус |
 |---|---|---|---|---|
-| [Чувствительность к ошибке в спросе](https://github.com/Svin52/pricing/issues/15) | Санечка | Илюшка, да, да, Я | 3 декабря, 23:59 | 🟡 через 3 дня |
-| [Target Pace лучше ДП?](https://github.com/Svin52/pricing/issues/16) | [difekst](https://github.com/difekst) | Svin52(Не илюшка) | 3 декабря, 23:59 | 🟡 через 3 дня |
-| [Бенчмарки в табличку и реальные рейсы](https://github.com/Svin52/pricing/issues/17) | [parasomniya](https://github.com/parasomniya) | Илюшончик | 3 декабря, 23:59 | 🟡 через 3 дня |
+| [Чувствительность к ошибке в спросе](https://github.com/Svin52/pricing/issues/15) | Санечка | Илюшка, да, да, Я | 3 декабря, 23:59 | 🟡 через 2 дня |
+| [Target Pace лучше ДП?](https://github.com/Svin52/pricing/issues/16) | [difekst](https://github.com/difekst) | Svin52(Не илюшка) | 3 декабря, 23:59 | 🟡 через 2 дня |
+| [Бенчмарки в табличку и реальные рейсы](https://github.com/Svin52/pricing/issues/17) | [parasomniya](https://github.com/parasomniya) | Илюшончик | 3 декабря, 23:59 | 🟡 через 2 дня |
 
 ### История выполненных (5)
 
