@@ -21,18 +21,18 @@
 
 **[➕ Новая задача](https://github.com/Svin52/pricing/issues/new?template=task.yml)** · [все задачи](https://github.com/Svin52/pricing/issues)
 
-### Активные задачи (3)
+### Активные задачи (2)
 
 | Задача | Исполнитель | Назначил | Дедлайн | Статус |
 |---|---|---|---|---|
-| [Чувствительность к ошибке в спросе](https://github.com/Svin52/pricing/issues/15) | Санечка | Илюшка, да, да, Я | 3 декабря, 23:59 | 🟠 завтра |
-| [Target Pace лучше ДП?](https://github.com/Svin52/pricing/issues/16) | [difekst](https://github.com/difekst) | Svin52(Не илюшка) | 3 декабря, 23:59 | 🟠 завтра |
-| [Бенчмарки в табличку и реальные рейсы](https://github.com/Svin52/pricing/issues/17) | [parasomniya](https://github.com/parasomniya) | Илюшончик | 3 декабря, 23:59 | 🟠 завтра |
+| [Чувствительность к ошибке в спросе](https://github.com/Svin52/pricing/issues/15) | Санечка | Илюшка, да, да, Я | 3 декабря, 23:59 | 🟠 сегодня |
+| [Бенчмарки в табличку и реальные рейсы](https://github.com/Svin52/pricing/issues/17) | [parasomniya](https://github.com/parasomniya) | Илюшончик | 3 декабря, 23:59 | 🟠 сегодня |
 
-### История выполненных (5)
+### История выполненных (6)
 
 | Задача | Исполнитель | Назначил | Выполнено | Дедлайн |
 |---|---|---|---|---|
+| ~~[Target Pace лучше ДП?](https://github.com/Svin52/pricing/issues/16)~~ | [difekst](https://github.com/difekst) | Svin52(Не илюшка) | 3 декабря | 3 декабря, 23:59 · ✅ в срок |
 | ~~[Почитать статьи](https://github.com/Svin52/pricing/issues/9)~~ | [parasomniya](https://github.com/parasomniya) | Илюшка Великан | 19 ноября | 19 ноября · ✅ в срок |
 | ~~[Строго сформировать модель](https://github.com/Svin52/pricing/issues/11)~~ | Сам себе режисер | Илюшка Свинюшка | 19 ноября | 19 ноября · ✅ в срок |
 | ~~[Код](https://github.com/Svin52/pricing/issues/8)~~ | Санечка | Илюшка дурак | 19 ноября | 19 ноября · ✅ в срок |
